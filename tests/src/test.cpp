@@ -8,8 +8,18 @@ int main() {
 
   "cf_ptr"_test = [] {
     // Use CFDictionary because its retain count is stable enough for ownership tests.
-    auto cf1 = CFDictionaryCreate(kCFAllocatorDefault, nullptr, nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-    auto cf2 = CFDictionaryCreate(kCFAllocatorDefault, nullptr, nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    auto cf1 = CFDictionaryCreate(kCFAllocatorDefault,
+                                  nullptr,
+                                  nullptr,
+                                  0,
+                                  &kCFTypeDictionaryKeyCallBacks,
+                                  &kCFTypeDictionaryValueCallBacks);
+    auto cf2 = CFDictionaryCreate(kCFAllocatorDefault,
+                                  nullptr,
+                                  nullptr,
+                                  0,
+                                  &kCFTypeDictionaryKeyCallBacks,
+                                  &kCFTypeDictionaryValueCallBacks);
     expect(CFGetRetainCount(cf1) == 1_l);
     expect(CFGetRetainCount(cf2) == 1_l);
 
@@ -32,7 +42,12 @@ int main() {
 
     {
       // adopt takes ownership of an already-retained Create/Copy result without retaining it again.
-      auto cf3 = CFDictionaryCreate(kCFAllocatorDefault, nullptr, nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+      auto cf3 = CFDictionaryCreate(kCFAllocatorDefault,
+                                    nullptr,
+                                    nullptr,
+                                    0,
+                                    &kCFTypeDictionaryKeyCallBacks,
+                                    &kCFTypeDictionaryValueCallBacks);
       expect(CFGetRetainCount(cf3) == 1_l);
 
       auto ptr1 = pqrs::cf::adopt_cf_ptr(cf3);
@@ -121,17 +136,22 @@ int main() {
       // equal compares CF values and handles null pointers without calling CFEqual.
       pqrs::cf::cf_ptr<CFDictionaryRef> null1;
       pqrs::cf::cf_ptr<CFDictionaryRef> null2;
-      expect(pqrs::cf::equal(null1, null2) == true);
+      expect(pqrs::cf::equal(null1,
+                             null2) == true);
 
       pqrs::cf::cf_ptr<CFDictionaryRef> ptr1(cf1);
       pqrs::cf::cf_ptr<CFDictionaryRef> ptr2(cf2);
-      expect(pqrs::cf::equal(null1, ptr1) == false);
-      expect(pqrs::cf::equal(ptr1, null1) == false);
-      expect(pqrs::cf::equal(ptr1, ptr2) == true);
+      expect(pqrs::cf::equal(null1,
+                             ptr1) == false);
+      expect(pqrs::cf::equal(ptr1,
+                             null1) == false);
+      expect(pqrs::cf::equal(ptr1,
+                             ptr2) == true);
 
       auto string = CFSTR("hello");
       pqrs::cf::cf_ptr<CFStringRef> ptr3(string);
-      expect(pqrs::cf::equal(ptr1, ptr3) == false);
+      expect(pqrs::cf::equal(ptr1,
+                             ptr3) == false);
     }
 
     CFRelease(cf1);
